@@ -11,7 +11,7 @@ __pycache__/
 
 # Local data & vector stores
 data/*.pdf
-data/faiss_index/
+data/vector_index/
 
 # Node / React (for later phases)
 frontend/node_modules/
