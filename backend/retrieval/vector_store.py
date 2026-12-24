@@ -105,3 +105,26 @@ class LocalVectorStore:
                 break
 
         return results
+    def delete_by_file_name(self, file_name: str) -> int:
+        """
+        Removes all chunks and vectors belonging to a specific file_name.
+        Returns the number of removed chunks.
+        """
+        if not self.metadata:
+            return 0
+
+        keep_indices = [
+            i for i, chunk in enumerate(self.metadata)
+            if chunk.get("file_name") != file_name
+        ]
+        removed_count = len(self.metadata) - len(keep_indices)
+
+        if removed_count > 0:
+            if keep_indices:
+                self.vectors = self.vectors[keep_indices]
+                self.metadata = [self.metadata[i] for i in keep_indices]
+            else:
+                self.vectors = np.empty((0, self.dimension), dtype="float32")
+                self.metadata = []
+
+        return removed_count
