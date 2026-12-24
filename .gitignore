@@ -1,0 +1,24 @@
+# Python virtual environment
+venv/
+.venv/
+
+# Environment variables (API keys - NEVER commit!)
+.env
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Local data & vector stores
+data/*.pdf
+data/faiss_index/
+
+# Node / React (for later phases)
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
