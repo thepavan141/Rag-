@@ -1,1 +1,65 @@
-{}
+{
+  "d6ca988c-87d2-434b-8694-8104804b7332": {
+    "conversation_id": "d6ca988c-87d2-434b-8694-8104804b7332",
+    "title": "explian what is an operating system",
+    "messages": [
+      {
+        "question": "explian what is an operating system",
+        "answer": "An **Operating System (OS)** is system software that acts as an interface between the user, application programs, and computer hardware [File: OS_UNIT1_Based_on_Syllubus_Material.pdf, Page: 1]. \n\nKey aspects of an Operating System include:\n* **Resource Management:** It manages computer hardware and software resources (such as CPU time, memory, storage, and I/O devices) and provides a suitable environment for running application programs [File: OS_UNIT1_Based_on_Syllubus_Material.pdf, Page: 1, Page: 2].\n* **Roles:** From a system point of view, it acts as a **resource allocator** (managing how resources are distributed among programs and users) and as a **control program** (managing user program execution, controlling I/O operations, and preventing errors/improper computer use) [File: OS_UNIT1_Based_on_Syllubus_Material.pdf, Page: 2].\n* **Examples:** \n  * Windows (Microsoft) [File: OS_UNIT1_Based_on_Syllubus_Material.pdf, Page: 1]\n  * Linux (Open-source) [File: OS_UNIT1_Based_on_Syllubus_Material.pdf, Page: 1]\n  * macOS (Apple) [File: OS_UNIT1_Based_on_Syllubus_Material.pdf, Page: 1]\n  * Android (Mobile operating system) [File: OS_UNIT1_Based_on_Syllubus_Material.pdf, Page: 1]\n  * iOS (Apple mobile operating system) [File: OS_UNIT1_Based_on_Syllubus_Material.pdf, Page: 1]",
+        "sources": [
+          {
+            "file_name": "OS_UNIT1_Based_on_Syllubus_Material.pdf",
+            "page_number": 1,
+            "score": 0.858
+          },
+          {
+            "file_name": "OS_UNIT1_Based_on_Syllubus_Material.pdf",
+            "page_number": 2,
+            "score": 0.7922
+          },
+          {
+            "file_name": "OS_UNIT1_Based_on_Syllubus_Material.pdf",
+            "page_number": 20,
+            "score": 0.789
+          },
+          {
+            "file_name": "OS_UNIT1_Based_on_Syllubus_Material.pdf",
+            "page_number": 37,
+            "score": 0.7877
+          }
+        ]
+      },
+      {
+        "question": "who is pm of india",
+        "answer": "I could not find this information in the uploaded documents.",
+        "sources": [
+          {
+            "file_name": "sample.pdf",
+            "page_number": 2,
+            "score": 0.5614
+          },
+          {
+            "file_name": "OS_UNIT1_Based_on_Syllubus_Material.pdf",
+            "page_number": 1,
+            "score": 0.5545
+          },
+          {
+            "file_name": "Pavan_Manikanta_Durga_Prasad_Professional_Resume.pdf",
+            "page_number": 1,
+            "score": 0.5459
+          },
+          {
+            "file_name": "OS_UNIT1_Based_on_Syllubus_Material.pdf",
+            "page_number": 3,
+            "score": 0.5425
+          },
+          {
+            "file_name": "OS_UNIT1_Based_on_Syllubus_Material.pdf",
+            "page_number": 37,
+            "score": 0.5376
+          }
+        ]
+      }
+    ]
+  }
+}
