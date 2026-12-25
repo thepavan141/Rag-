@@ -4,16 +4,20 @@ venv/
 
 # Environment variables (API keys - NEVER commit!)
 .env
+frontend/.env
 
-# Python cache files
+# Python cache & test artifacts
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Local data & vector stores
 data/*.pdf
+data/uploads/
 data/vector_index/
 
-# Node / React (for later phases)
+# Node / React
+node_modules/
 frontend/node_modules/
 frontend/dist/
 frontend/build/

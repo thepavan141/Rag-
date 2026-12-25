@@ -7,3 +7,4 @@ uvicorn[standard]
 python-multipart
 pytest
 httpx
+supabase

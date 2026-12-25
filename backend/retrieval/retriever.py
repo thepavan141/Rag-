@@ -11,7 +11,7 @@ class Retriever:
 
     def __init__(
         self,
-        vector_store: FAISSVectorStore,
+        vector_store: LocalVectorStore,
         embedder: EmbeddingGenerator,
     ) -> None:
         self.vector_store = vector_store
@@ -31,6 +31,7 @@ class Retriever:
         top_k: int = 5,
         file_name: str | None = None,
         hybrid: bool = True,
+        user_id: str | None = None,
     ) -> list[dict]:
         """
         Embeds the query as RETRIEVAL_QUERY and returns top_k ranked chunks.
@@ -46,6 +47,7 @@ class Retriever:
             query_embedding=query_vec,
             top_k=candidate_k,
             file_name=file_name,
+            user_id=user_id,
         )
 
         if hybrid:

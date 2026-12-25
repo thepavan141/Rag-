@@ -25,6 +25,7 @@ class ResearchPilotRAG:
         chat_history: list[dict] | None = None,
         top_k: int = 5,
         file_name: str | None = None,
+        user_id: str | None = None,
     ) -> dict:
         """
         Answers a user question and returns both the answer and structured source citations.
@@ -32,12 +33,22 @@ class ResearchPilotRAG:
         if not question.strip():
             raise ValueError("Question cannot be empty.")
 
+        greetings = {"hi", "hello", "hey", "hii", "hola", "thanks", "thank you", "who are you"}
+        if question.strip().lower().rstrip("!?.,") in greetings:
+            answer = self.llm_client.generate(
+                prompt=question,
+                system_instruction=SYSTEM_INSTRUCTION,
+                temperature=0.3,
+            )
+            return {"answer": answer, "sources": []}
+
         # 1. Retrieve relevant chunks
         retrieved_chunks = self.retriever.retrieve(
             query=question,
             top_k=top_k,
             file_name=file_name,
             hybrid=True,
+            user_id=user_id,
         )
 
         # 2. Guard against empty retrieval

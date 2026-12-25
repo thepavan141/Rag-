@@ -6,7 +6,7 @@ from backend.config import ALLOWED_ORIGINS
 from backend.api.routes import router
 
 app = FastAPI(
-    title="ResearchPilot API",
+    title="Grampus API",
     description="Advanced AI-powered PDF RAG Chatbot Backend",
     version="1.0.0",
 )

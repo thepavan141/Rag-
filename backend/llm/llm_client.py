@@ -42,3 +42,26 @@ class GeminiLLMClient:
         )
 
         return (response.text or "").strip()
+
+    def generate_stream(
+        self,
+        prompt: str,
+        system_instruction: str | None = None,
+        temperature: float = 0.2,
+    ):
+        """
+        Streams generated text chunks from Gemini one by one.
+        """
+        config = GenerateContentConfig(
+            system_instruction=system_instruction,
+            temperature=temperature,
+        )
+        for chunk in self.client.models.generate_content_stream(
+            model=self.model_name,
+            contents=prompt,
+            config=config,
+        ):
+            if chunk.text:
+                yield chunk.text
+
+    

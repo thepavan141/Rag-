@@ -74,6 +74,7 @@ class LocalVectorStore:
         query_embedding: np.ndarray,
         top_k: int = 5,
         file_name: str | None = None,
+        user_id: str | None = None,
     ) -> list[dict]:
         """
         Computes exact Cosine Similarity (dot product on normalized vectors)
@@ -93,6 +94,8 @@ class LocalVectorStore:
         results: list[dict] = []
         for idx in sorted_indices:
             chunk = self.metadata[int(idx)]
+            if user_id and chunk.get("user_id") != user_id:
+                continue
             if file_name and chunk.get("file_name") != file_name:
                 continue
 
@@ -105,9 +108,9 @@ class LocalVectorStore:
                 break
 
         return results
-    def delete_by_file_name(self, file_name: str) -> int:
+    def delete_by_file_name(self, file_name: str, user_id: str | None = None) -> int:
         """
-        Removes all chunks and vectors belonging to a specific file_name.
+        Removes all chunks and vectors belonging to a specific file_name (and optional user_id).
         Returns the number of removed chunks.
         """
         if not self.metadata:
@@ -115,7 +118,7 @@ class LocalVectorStore:
 
         keep_indices = [
             i for i, chunk in enumerate(self.metadata)
-            if chunk.get("file_name") != file_name
+            if not (chunk.get("file_name") == file_name and (user_id is None or chunk.get("user_id") == user_id))
         ]
         removed_count = len(self.metadata) - len(keep_indices)
 
