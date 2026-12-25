@@ -3,6 +3,9 @@
 > **Chat Smarter. Go Further.**  
 > A full-stack, multi-user Retrieval-Augmented Generation (RAG) web application built with **FastAPI**, **React**, **Google Gemini**, and **Supabase**.
 
+🌐 **Live Demo:** [https://grampus-4y72.vercel.app](https://grampus-4y72.vercel.app/)  
+⚡ **Backend API Docs:** [https://grampus-c7h6.onrender.com/docs](https://grampus-c7h6.onrender.com/docs) *(Render free tier may take ~30s to wake up on first request)*
+
 ---
 
 ## ✨ Key Features
