@@ -4,6 +4,7 @@ import {
   BarChart3,
   BookOpen,
   FileText,
+  Globe,
   Loader2,
   Paperclip,
   Send,
@@ -114,31 +115,38 @@ export default function ChatWindow({
     <div className="grampus-chat-area">
       {messages.length === 0 ? (
         <div className="grampus-hero">
-          <img
-            src="/grampus-logo.jpg"
-            alt="Grampus"
-            className="hero-grampus-logo grampus-logo-blend"
-          />
-          <h1 className="brand-wordmark hero-title">
-            Gram<span>pus</span>
-          </h1>
-          <p className="hero-tagline">Chat Smarter. Go Further.</p>
+          <div className="hero-inner">
+            <img
+              src="/grampus-logo.jpg"
+              alt="Grampus"
+              className="hero-grampus-logo grampus-logo-blend"
+            />
+            <h1 className="brand-wordmark hero-title">
+              Gram<span>pus</span>
+            </h1>
+            <p className="hero-tagline">Chat Smarter. Go Further.</p>
 
-          <div className="feature-cards-grid">
-            {FEATURE_CARDS.map(({ Icon, title, prompt }) => (
-              <button
-                key={title}
-                type="button"
-                className="feature-card"
-                onClick={() => onSendMessage(prompt)}
-              >
-                <Icon size={22} strokeWidth={1.8} className="feature-icon" />
-                <span className="feature-title">{title}</span>
-              </button>
-            ))}
+            <div className="active-doc-badge">
+              {selectedFile ? <FileText size={14} strokeWidth={1.9} /> : <Globe size={14} strokeWidth={1.9} />}
+              <span>{selectedFile ? `Chatting with: ${selectedFile}` : "Scope: All Documents"}</span>
+            </div>
+
+            <div className="feature-cards-grid">
+              {FEATURE_CARDS.map(({ Icon, title, prompt }) => (
+                <button
+                  key={title}
+                  type="button"
+                  className="feature-card"
+                  onClick={() => onSendMessage(prompt)}
+                >
+                  <Icon size={22} strokeWidth={1.8} className="feature-icon" />
+                  <span className="feature-title">{title}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="hero-input-wrap">{inputBar}</div>
           </div>
-
-          <div className="hero-input-wrap">{inputBar}</div>
         </div>
       ) : (
         <>
@@ -148,7 +156,7 @@ export default function ChatWindow({
               <span>Back</span>
             </button>
             <span className="chat-scope-label">
-              {selectedFile || "All Documents"}
+              {selectedFile ? `📄 ${selectedFile}` : "All Documents"}
             </span>
           </div>
 

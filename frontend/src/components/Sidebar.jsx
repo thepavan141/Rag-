@@ -13,6 +13,7 @@ import {
   Trash2,
   TrendingUp,
   Upload,
+  User,
   X,
 } from "lucide-react";
 
@@ -34,6 +35,7 @@ export default function Sidebar({
   onDeleteConv,
   theme,
   toggleTheme,
+  onOpenProfile,
   onLogout,
 }) {
   const fileInputRef = useRef(null);
@@ -125,6 +127,17 @@ export default function Sidebar({
           >
             <Info size={18} strokeWidth={1.8} />
             <span>About</span>
+          </button>
+
+          <button
+            className="nav-item"
+            onClick={() => {
+              setMobileOpen(false);
+              onOpenProfile();
+            }}
+          >
+            <User size={18} strokeWidth={1.8} />
+            <span>Profile</span>
           </button>
         </nav>
 

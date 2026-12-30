@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
+  ArrowLeft,
   Clock,
+  FileText,
   Home,
+  LogOut,
+  Mail,
   Menu,
+  MessageSquare,
   Moon,
   Settings,
   Sun,
@@ -22,18 +27,22 @@ import {
   uploadPDF,
 } from "../services/api";
 
+const ALL_DOCS_KEY = "__all__";
+
 export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
   const [documents, setDocuments] = useState([]);
   const [selectedFile, setSelectedFile] = useState(null);
   const [conversations, setConversations] = useState([]);
   const [activeConvId, setActiveConvId] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [docChats, setDocChats] = useState({});
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeNav, setActiveNav] = useState("docs");
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const avatarLetter = (user?.email || "P")[0].toUpperCase();
 
@@ -51,6 +60,24 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
     refreshData();
   }, []);
 
+  const handleSelectFile = (nextFile) => {
+    const currentKey = selectedFile || ALL_DOCS_KEY;
+    const nextKey = nextFile || ALL_DOCS_KEY;
+    if (currentKey === nextKey) return;
+
+    // Save current document's chat thread and restore or start a separate chat for nextFile
+    const updatedChats = {
+      ...docChats,
+      [currentKey]: { convId: activeConvId, messages },
+    };
+    setDocChats(updatedChats);
+
+    const nextChat = updatedChats[nextKey] || { convId: null, messages: [] };
+    setSelectedFile(nextFile);
+    setActiveConvId(nextChat.convId);
+    setMessages(nextChat.messages);
+  };
+
   const handleUpload = async (file) => {
     setError("");
     setStatusMsg("");
@@ -58,6 +85,18 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
     try {
       const res = await uploadPDF(file);
       setStatusMsg(`Uploaded "${res.file_name}" (${res.chunks_added} chunks indexed).`);
+
+      // Switch to a fresh separate chat scoped to the newly uploaded PDF
+      const currentKey = selectedFile || ALL_DOCS_KEY;
+      setDocChats((prev) => ({
+        ...prev,
+        [currentKey]: { convId: activeConvId, messages },
+        [res.file_name]: { convId: null, messages: [] },
+      }));
+      setSelectedFile(res.file_name);
+      setActiveConvId(null);
+      setMessages([]);
+
       await refreshData();
     } catch (err) {
       setError(err.message);
@@ -70,7 +109,17 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
     setError("");
     try {
       await deleteDocument(fileName);
-      if (selectedFile === fileName) setSelectedFile(null);
+      setDocChats((prev) => {
+        const copy = { ...prev };
+        delete copy[fileName];
+        return copy;
+      });
+      if (selectedFile === fileName) {
+        const allChat = docChats[ALL_DOCS_KEY] || { convId: null, messages: [] };
+        setSelectedFile(null);
+        setActiveConvId(allChat.convId);
+        setMessages(allChat.messages);
+      }
       await refreshData();
     } catch (err) {
       setError(err.message);
@@ -104,6 +153,8 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
   };
 
   const handleNewChat = () => {
+    const key = selectedFile || ALL_DOCS_KEY;
+    setDocChats((prev) => ({ ...prev, [key]: { convId: null, messages: [] } }));
     setActiveConvId(null);
     setMessages([]);
   };
@@ -156,7 +207,7 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
         setMobileOpen={setMobileOpen}
         documents={documents}
         selectedFile={selectedFile}
-        onSelectFile={setSelectedFile}
+        onSelectFile={handleSelectFile}
         onUpload={handleUpload}
         onDeleteDoc={handleDeleteDoc}
         uploading={uploading}
@@ -167,18 +218,27 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
         onDeleteConv={handleDeleteConv}
         theme={theme}
         toggleTheme={toggleTheme}
+        onOpenProfile={() => setProfileOpen(true)}
         onLogout={onLogout}
       />
 
       <div className="grampus-main">
         <header className="grampus-topbar">
-          <button
-            className="mobile-hamburger"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            title="Open menu"
-          >
-            <Menu size={22} strokeWidth={1.8} />
-          </button>
+          <div className="topbar-left-mobile">
+            <button
+              className="mobile-hamburger"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              title="Open menu"
+            >
+              <Menu size={22} strokeWidth={1.8} />
+            </button>
+            <div className="mobile-brand">
+              <img src="/grampus-logo.jpg" alt="Grampus" className="mobile-brand-logo grampus-logo-blend" />
+              <span className="brand-wordmark">
+                Gram<span>pus</span>
+              </span>
+            </div>
+          </div>
 
           <div className="topbar-actions">
             <button
@@ -190,8 +250,8 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
             </button>
             <button
               className="profile-circle-btn"
-              onClick={onLogout}
-              title={`${user?.email || "User"} (Click to Sign Out)`}
+              onClick={() => setProfileOpen(true)}
+              title="Open Profile"
             >
               {avatarLetter}
               <span className="online-dot" />
@@ -233,8 +293,9 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
         {/* Mobile Bottom Navigation */}
         <nav className="mobile-bottom-nav">
           <button
-            className={activeNav === "chat" ? "active" : ""}
+            className={!profileOpen && activeNav === "chat" ? "active" : ""}
             onClick={() => {
+              setProfileOpen(false);
               handleNewChat();
               setActiveNav("chat");
               setMobileOpen(false);
@@ -244,8 +305,9 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
             <small>Chat</small>
           </button>
           <button
-            className={activeNav === "history" ? "active" : ""}
+            className={!profileOpen && activeNav === "history" ? "active" : ""}
             onClick={() => {
+              setProfileOpen(false);
               setActiveNav("history");
               setMobileOpen(true);
             }}
@@ -254,8 +316,9 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
             <small>History</small>
           </button>
           <button
-            className={activeNav === "settings" ? "active" : ""}
+            className={!profileOpen && activeNav === "settings" ? "active" : ""}
             onClick={() => {
+              setProfileOpen(false);
               setActiveNav("settings");
               setMobileOpen(true);
             }}
@@ -263,12 +326,64 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
             <Settings size={19} strokeWidth={1.8} />
             <small>Settings</small>
           </button>
-          <button onClick={onLogout}>
+          <button
+            className={profileOpen ? "active" : ""}
+            onClick={() => {
+              setMobileOpen(false);
+              setProfileOpen(true);
+            }}
+          >
             <User size={19} strokeWidth={1.8} />
             <small>Profile</small>
           </button>
         </nav>
       </div>
+
+      {/* Profile Modal */}
+      {profileOpen && (
+        <div className="modal-backdrop" onClick={() => setProfileOpen(false)}>
+          <div className="profile-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="profile-modal-header">
+              <button className="panel-back-btn" onClick={() => setProfileOpen(false)}>
+                <ArrowLeft size={15} strokeWidth={1.9} />
+                <span>Back</span>
+              </button>
+              <button className="icon-close-btn" onClick={() => setProfileOpen(false)}>
+                <X size={18} strokeWidth={1.8} />
+              </button>
+            </div>
+
+            <div className="profile-avatar-large">{avatarLetter}</div>
+            <h3>Grampus Account</h3>
+
+            <div className="profile-info-list">
+              <div className="profile-info-row">
+                <Mail size={16} strokeWidth={1.8} />
+                <span>{user?.email || "No email"}</span>
+              </div>
+              <div className="profile-info-row">
+                <FileText size={16} strokeWidth={1.8} />
+                <span>{documents.length} PDFs Uploaded</span>
+              </div>
+              <div className="profile-info-row">
+                <MessageSquare size={16} strokeWidth={1.8} />
+                <span>{conversations.length} Saved Threads</span>
+              </div>
+            </div>
+
+            <div className="profile-modal-actions">
+              <button className="outline-orange-btn" onClick={toggleTheme}>
+                {theme === "dark" ? <Sun size={15} strokeWidth={1.8} /> : <Moon size={15} strokeWidth={1.8} />}
+                <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+              </button>
+              <button className="outline-danger-btn" onClick={onLogout}>
+                <LogOut size={15} strokeWidth={1.8} />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
