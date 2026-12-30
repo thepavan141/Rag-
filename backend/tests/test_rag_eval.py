@@ -1,7 +1,28 @@
+from unittest.mock import MagicMock
 import numpy as np
 from backend.ingestion.chunker import chunk_pages
 from backend.retrieval.vector_store import LocalVectorStore
+from backend.retrieval.retriever import Retriever
 from backend.llm.prompts import SYSTEM_INSTRUCTION, build_rag_prompt
+
+
+def test_overview_query_returns_leading_chunks():
+    store = LocalVectorStore(dimension=4)
+    chunks = [
+        {"chunk_id": "1", "file_name": "notes.pdf", "page_number": 1, "text": "Intro to Neural Networks", "user_id": "u1"},
+        {"chunk_id": "2", "file_name": "notes.pdf", "page_number": 2, "text": "Backpropagation details", "user_id": "u1"},
+    ]
+    vecs = np.array([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0]], dtype="float32")
+    store.add_embeddings(chunks, vecs)
+
+    mock_embedder = MagicMock()
+    retriever = Retriever(vector_store=store, embedder=mock_embedder)
+
+    for q in ("explain it", "give description", "summarize this pdf"):
+        res = retriever.retrieve(q, top_k=2, file_name="notes.pdf", user_id="u1")
+        assert len(res) == 2
+        assert res[0]["page_number"] == 1
+    mock_embedder.embed_texts.assert_not_called()
 
 
 def test_chunking_preserves_metadata_and_overlap():

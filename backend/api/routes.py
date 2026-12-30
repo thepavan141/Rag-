@@ -43,6 +43,19 @@ def _is_greeting(text: str) -> bool:
     return cleaned in GREETINGS
 
 
+def _expand_followup_query(question: str, chat_history: list[dict] | None) -> str:
+    """
+    If a short follow-up uses pronouns like 'it' or 'this', combine with the previous
+    user question so retrieval stays anchored to the right topic.
+    """
+    if not chat_history:
+        return question
+    words = question.strip().lower().split()
+    if len(words) <= 5 and any(p in words for p in ("it", "this", "that", "more", "details")):
+        return f"{chat_history[-1]['question']} - {question}"
+    return question
+
+
 def _dedupe_sources(chunks: list[dict]) -> list[dict]:
     seen = set()
     sources: list[dict] = []
@@ -209,12 +222,13 @@ def chat_stream(request: ChatRequest, user: dict = Depends(get_current_user)):
         sb, user_id, request.conversation_id, request.question
     )
 
+    retrieval_query = _expand_followup_query(request.question, history)
     is_greeting = _is_greeting(request.question)
     retrieved = (
         []
         if is_greeting
         else app_state.retriever.retrieve(
-            query=request.question,
+            query=retrieval_query,
             top_k=request.top_k,
             file_name=request.file_name,
             hybrid=True,

@@ -111,6 +111,26 @@ class LocalVectorStore:
     def count_by_user(self, user_id: str) -> int:
         return sum(1 for chunk in self.metadata if chunk.get("user_id") == user_id)
 
+    def get_first_chunks(
+        self,
+        top_k: int = 5,
+        file_name: str | None = None,
+        user_id: str | None = None,
+    ) -> list[dict]:
+        """
+        Returns the earliest chunks (e.g., title/intro/abstract) for broad overview queries.
+        """
+        results: list[dict] = []
+        for chunk in self.metadata:
+            if user_id and chunk.get("user_id") != user_id:
+                continue
+            if file_name and chunk.get("file_name") != file_name:
+                continue
+            results.append({**chunk, "score": 1.0})
+            if len(results) >= top_k:
+                break
+        return results
+
     def delete_by_file_name(self, file_name: str, user_id: str | None = None) -> int:
         """
         Removes all chunks and vectors belonging to a specific file_name (and optional user_id).
