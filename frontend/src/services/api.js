@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
+const RAW_API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
+const API_BASE = RAW_API_BASE.replace(/\/+$/, "");
 
 async function getAuthHeaders(extra = {}) {
   const { data } = await supabase.auth.getSession();
@@ -84,12 +85,21 @@ export async function sendChatMessageStream({
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n\n");
+    const lines = buffer.split(/\r?\n\r?\n/);
     buffer = lines.pop() || "";
 
     for (const line of lines) {
-      if (!line.startsWith("data: ")) continue;
-      const payload = JSON.parse(line.slice(6));
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("data: ")) continue;
+      let payload;
+      try {
+        payload = JSON.parse(trimmed.slice(6));
+      } catch {
+        continue;
+      }
+      if (payload.error) {
+        throw new Error(payload.error);
+      }
       if (payload.token && onToken) onToken(payload.token);
       if (payload.done && onDone) onDone(payload);
     }

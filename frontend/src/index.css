@@ -622,6 +622,14 @@ body {
 }
 .global-error { border-radius: 0; margin: 0; }
 .global-error button { background: none; border: none; color: inherit; cursor: pointer; }
+.global-info {
+  border-radius: 0;
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.global-info button { background: none; border: none; color: inherit; cursor: pointer; }
 
 .drawer-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 20; }
 .mobile-bottom-nav { display: none; }

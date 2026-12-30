@@ -95,7 +95,11 @@ export default function AuthPage({ theme, toggleTheme }) {
             <button
               type="button"
               className="card-back-btn"
-              onClick={() => setIsRegister(false)}
+              onClick={() => {
+                setIsRegister(false);
+                setError("");
+                setInfo("");
+              }}
             >
               <ArrowLeft size={16} strokeWidth={1.8} />
               <span>Back to Login</span>
@@ -163,7 +167,11 @@ export default function AuthPage({ theme, toggleTheme }) {
             <button
               type="button"
               className="orange-link-btn"
-              onClick={() => setIsRegister(!isRegister)}
+              onClick={() => {
+                setIsRegister(!isRegister);
+                setError("");
+                setInfo("");
+              }}
             >
               {isRegister ? "Login" : "Sign Up"}
             </button>

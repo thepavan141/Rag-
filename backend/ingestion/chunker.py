@@ -61,9 +61,12 @@ def chunk_pages(
         raw_pieces = _split_text_recursive(page["text"], chunk_size, separators)
 
         for i, piece in enumerate(raw_pieces):
-            # Add overlap from the end of the previous piece (if on the same page)
+            # Add overlap from the end of the previous piece (snapped to word boundary)
             if i > 0 and chunk_overlap > 0:
-                overlap_text = raw_pieces[i - 1][-chunk_overlap:].strip()
+                raw_overlap = raw_pieces[i - 1][-chunk_overlap:]
+                if len(raw_pieces[i - 1]) > chunk_overlap and " " in raw_overlap:
+                    raw_overlap = raw_overlap.split(" ", 1)[1]
+                overlap_text = raw_overlap.strip()
                 chunk_text = f"{overlap_text} {piece}".strip()
             else:
                 chunk_text = piece.strip()

@@ -1,5 +1,5 @@
 from pathlib import Path
-import fitz  # PyMuPDF
+import pymupdf
 
 
 def extract_text_from_pdf(pdf_path: str) -> list[dict]:
@@ -19,7 +19,7 @@ def extract_text_from_pdf(pdf_path: str) -> list[dict]:
 
     try:
         # Open the PDF document
-        with fitz.open(file_path) as doc:
+        with pymupdf.open(file_path) as doc:
             for page_index, page in enumerate(doc):
                 text = page.get_text("text").strip()
                 if text:  # Skip completely empty pages

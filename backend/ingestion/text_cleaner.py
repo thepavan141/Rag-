@@ -23,8 +23,8 @@ def clean_text(text: str) -> str:
     # 4. Collapse multiple spaces/tabs into a single space
     text = re.sub(r"[ \t]+", " ", text)
 
-    # 5. Remove non-printable characters except newlines
-    text = re.sub(r"[^\x20-\x7E\n]", " ", text)
+    # 5. Remove non-printable control characters while preserving Unicode text/punctuation
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", " ", text)
 
     return text.strip()
 

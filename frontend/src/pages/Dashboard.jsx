@@ -31,6 +31,7 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [statusMsg, setStatusMsg] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeNav, setActiveNav] = useState("docs");
 
@@ -52,9 +53,11 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
 
   const handleUpload = async (file) => {
     setError("");
+    setStatusMsg("");
     setUploading(true);
     try {
-      await uploadPDF(file);
+      const res = await uploadPDF(file);
+      setStatusMsg(`Uploaded "${res.file_name}" (${res.chunks_added} chunks indexed).`);
       await refreshData();
     } catch (err) {
       setError(err.message);
@@ -135,6 +138,7 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
       });
       await refreshData();
     } catch (err) {
+      setMessages((prev) => prev.slice(0, -1));
       setError(err.message);
     } finally {
       setLoading(false);
@@ -202,6 +206,15 @@ export default function Dashboard({ user, onLogout, theme, toggleTheme }) {
               <span>{error}</span>
             </span>
             <button onClick={() => setError("")}>
+              <X size={16} strokeWidth={1.8} />
+            </button>
+          </div>
+        )}
+
+        {statusMsg && (
+          <div className="info-banner global-info">
+            <span>{statusMsg}</span>
+            <button onClick={() => setStatusMsg("")}>
               <X size={16} strokeWidth={1.8} />
             </button>
           </div>

@@ -80,7 +80,7 @@ class LocalVectorStore:
         Computes exact Cosine Similarity (dot product on normalized vectors)
         and returns the top_k most relevant chunks.
         """
-        if len(self.metadata) == 0:
+        if len(self.metadata) == 0 or self.vectors.shape[0] == 0:
             return []
 
         query_vec = np.asarray(query_embedding, dtype="float32").reshape(-1)
@@ -108,6 +108,9 @@ class LocalVectorStore:
                 break
 
         return results
+    def count_by_user(self, user_id: str) -> int:
+        return sum(1 for chunk in self.metadata if chunk.get("user_id") == user_id)
+
     def delete_by_file_name(self, file_name: str, user_id: str | None = None) -> int:
         """
         Removes all chunks and vectors belonging to a specific file_name (and optional user_id).
